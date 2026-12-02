@@ -150,9 +150,11 @@ EOF
             ;;
         dnd)
             cat <<'EOF'
-  1. Check the backup in a throwaway container (does not touch the live database):
-       /var/www/dnd/deploy/restore-check.sh $RESTORE_DIR/home/admin/backups/dnd/restic
-  2. Put it back: follow "Datenbank zurückspielen" in /var/www/dnd/docs/ops/pilot.md
+  1. Compare the dump with manifest.txt:
+       sha256sum $RESTORE_DIR/home/admin/backups/dnd/restic/dnd.dump
+  2. Put it back into the shared postgres container (stop the dnd services first):
+       docker exec -i postgres pg_restore -U postgres -d dnd --clean --if-exists --no-owner --role=dnd \
+         < $RESTORE_DIR/home/admin/backups/dnd/restic/dnd.dump
 EOF
             ;;
         *)

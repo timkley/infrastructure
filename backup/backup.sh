@@ -242,16 +242,22 @@ backup_openbao() {
 }
 
 backup_dnd() {
-    # Dump and manifests come from the app repo (docs/ops/pilot.md); secrets stay out of the backup.
+    # Dumps the dnd database from the shared postgres container; .env secrets stay out of the backup.
     local staging="$HOME/backups/dnd/restic"
     log "dnd: starting backup"
 
     rm -rf "$staging"
-    if ! /var/www/dnd/deploy/backup-dump.sh "$staging" >/dev/null; then
+    install -d -m 700 "$staging"
+    if ! docker exec postgres pg_dump -U postgres -d dnd --format=custom > "$staging/dnd.dump"; then
         rm -rf "$staging"
         log_error "dnd: pg_dump failed"
         return
     fi
+    {
+        echo "created_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        echo "git_sha=$(git -C /var/www/dnd rev-parse HEAD 2>/dev/null || echo unknown)"
+        echo "dump_sha256=$(sha256sum "$staging/dnd.dump" | cut -d' ' -f1)"
+    } > "$staging/manifest.txt"
 
     restic backup --tag dnd "$staging"
 
