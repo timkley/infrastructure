@@ -11,7 +11,7 @@
 
 services:
   app:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.3.1@sha256:9d3a7376e86c8beb6178a1b5cf7503535516eb3f4c66cc5919f526c519d9f223
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9
     restart: unless-stopped
     depends_on:
       - broker
@@ -42,7 +42,7 @@ services:
       - default
       - web
   broker:
-    image: docker.io/library/redis:7.4.11-alpine@sha256:520775a41a63e77e06c73e35d2fd9cc15921a609516818796b4ecbb813078bc7
+    image: docker.io/library/redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     restart: unless-stopped
     volumes:
       - ./paperless_redisdata:/data

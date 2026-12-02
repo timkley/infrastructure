@@ -2,7 +2,7 @@ services:
   satisfactory-server:
     container_name: 'satisfactory-server'
     hostname: 'satisfactory-server'
-    image: 'wolveix/satisfactory-server:v1.9.11@sha256:ac252dba41653eb21c6feed94b577f98fa152f5792b1aeff2ce11fe364355137'
+    image: 'wolveix/satisfactory-server:v1.10.0@sha256:e33f39a824fa2093e1e2e27954be8df0f7276a816d93f5da8cdc1ddcd0d8e4d6'
     ports:
       - '7777:7777/tcp'
       - '7777:7777/udp'

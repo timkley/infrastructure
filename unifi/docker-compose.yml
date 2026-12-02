@@ -1,6 +1,6 @@
 services:
   app:
-    image: "lscr.io/linuxserver/unifi-network-application:10.6.106-ls150@sha256:18a3a1dd05c3c265311f81452d7cd6cb51927d05864dca07a1a5aeff32cb6c5a"
+    image: "lscr.io/linuxserver/unifi-network-application:10.6.109-ls156@sha256:31d2bc6f7df15fd737d7995e3907bf24e106e8b55deae22ad7bdea183c9b2e8b"
     depends_on:
       db:
         condition: service_healthy
@@ -60,7 +60,7 @@ services:
       - "traefik.http.services.${COMPOSE_PROJECT_NAME}-inform.loadbalancer.server.scheme=http"
 
   db:
-    image: "mongo:8.0.34-noble@sha256:2711bb79d785c58ce13a8f97e082539d40d65fe7810268b33f12fc68757af48d"
+    image: "mongo:8.0.38-noble@sha256:b68f7563557c06f67743c3b8387a4a43773134507bcb93bd991cf05409c7e88b"
     restart: unless-stopped
     environment:
       MONGO_INITDB_ROOT_USERNAME: "${MONGO_ROOT_USER:?Set MONGO_ROOT_USER in unifi/.env}"
