@@ -1,10 +1,10 @@
 # Copy to /home/admin/docker/traefik/dynamic/dnd.toml (file provider, watched). Traefik reaches the host
-# through host.docker.internal; ufw admits ports 8009/8083 only from 172.16.0.0/12.
+# through host.docker.internal; ufw admits ports 8009/8083/8084 only from 172.16.0.0/12.
 
-# WebSocket handshake of Reverb clients (wss://dnd.timkley.dev/app/<key>). "/app/" deliberately excludes
+# WebSocket handshake of Reverb clients (wss://heldenherberge.de/app/<key>). "/app/" deliberately excludes
 # Reverb's HTTP API under /apps, which the app reaches over loopback.
 [http.routers.dnd-reverb]
-  rule = "Host(`dnd.timkley.dev`) && PathPrefix(`/app/`)"
+  rule = "Host(`heldenherberge.de`) && PathPrefix(`/app/`)"
   entrypoints = ["websecure"]
   service = "dnd-reverb"
   priority = 100
@@ -15,8 +15,23 @@
   [[http.services.dnd-reverb.loadBalancer.servers]]
     url = "http://host.docker.internal:8083"
 
+# Recordings arrive in parts at tusd (dnd-tusd.service), never through Octane. Same origin as the app, so no CORS.
+# Traefik passes request bodies through unbuffered; tusd builds upload URLs from X-Forwarded-Host and -Proto.
+[http.routers.dnd-uploads]
+  rule = "Host(`heldenherberge.de`) && PathPrefix(`/uploads/`)"
+  entrypoints = ["websecure"]
+  service = "dnd-uploads"
+  middlewares = ["dnd-headers"]
+  priority = 100
+  [http.routers.dnd-uploads.tls]
+    certResolver = "lets-encrypt"
+
+[http.services.dnd-uploads.loadBalancer]
+  [[http.services.dnd-uploads.loadBalancer.servers]]
+    url = "http://host.docker.internal:8084"
+
 [http.routers.dnd]
-  rule = "Host(`dnd.timkley.dev`)"
+  rule = "Host(`heldenherberge.de`)"
   entrypoints = ["websecure"]
   service = "dnd"
   middlewares = ["dnd-headers"]
@@ -26,6 +41,20 @@
 [http.services.dnd.loadBalancer]
   [[http.services.dnd.loadBalancer.servers]]
     url = "http://host.docker.internal:8009"
+
+# www.heldenherberge.de only redirects to the bare domain.
+[http.routers.dnd-www]
+  rule = "Host(`www.heldenherberge.de`)"
+  entrypoints = ["websecure"]
+  service = "dnd"
+  middlewares = ["dnd-www-redirect"]
+  [http.routers.dnd-www.tls]
+    certResolver = "lets-encrypt"
+
+[http.middlewares.dnd-www-redirect.redirectRegex]
+  regex = "^https://www\\.heldenherberge\\.de/(.*)"
+  replacement = "https://heldenherberge.de/${1}"
+  permanent = true
 
 [http.middlewares.dnd-headers.headers]
   stsSeconds = 31536000

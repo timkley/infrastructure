@@ -98,6 +98,19 @@
       "workflow_refs": [
         "timkley/dnd/.github/workflows/ci.yml@refs/heads/main"
       ]
+    },
+    "timkley/ky-videothek": {
+      "app": "ky-videothek",
+      "refs": [
+        "refs/heads/main"
+      ],
+      "events": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "workflow_refs": [
+        "timkley/ky-videothek/.github/workflows/ci.yml@refs/heads/main"
+      ]
     }
   }
 }

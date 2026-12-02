@@ -1,0 +1,10 @@
+[http.routers.ky-videothek]
+  rule = "Host(`videothek.timkley.dev`)"
+  entrypoints = ["websecure"]
+  service = "ky-videothek"
+  [http.routers.ky-videothek.tls]
+    certResolver = "lets-encrypt"
+
+[http.services.ky-videothek.loadBalancer]
+  [[http.services.ky-videothek.loadBalancer.servers]]
+    url = "http://host.docker.internal:8011"
